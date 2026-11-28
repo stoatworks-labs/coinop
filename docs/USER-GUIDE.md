@@ -13,12 +13,13 @@ Candy, Girders on Fire.*
 > per-game determinism, the three host-timing defences, and each game's own invariants: Snake's
 > turn queue, Bricks' tunnelling and its two degenerate-angle locks, Chase's maze loops and
 > reversal ban, Flapper's swept collision. A second harness compiles the shaders in a headless GL
-> context and measures what they draw (33 checks). The browser demo re-implements all fourteen in
+> context and measures what they draw (36 checks). The browser demo re-implements all fourteen in
 > JavaScript and **agrees with the C++ byte for byte** on a playfield digest.
 >
-> **It's never been loaded into Resolume.** The FFGL parameter and clock plumbing is the part no
-> harness here reaches. The Windows build does compile and ship; it's just never been run in a
-> Windows host either. Try it on a spare layer first.
+> **From v1.0.9 it's been loaded into Resolume:** Arena 7.29 on macOS, where the presets recall
+> exactly and the transparency was measured, and Arena 7.27.1 on Windows with software rendering,
+> where both plugins register and every control matches. It hasn't been used in a show, and the
+> buttons haven't been driven from a real MIDI controller in a host. Try it on a spare layer first.
 >
 > This codebase was created with AI assistance, directed and reviewed by a human author.
 
@@ -97,6 +98,36 @@ playfield is whatever the Grid parameter says, and colour comes from the palette
 
 ---
 
+## Presets
+
+**Preset** picks a whole cabinet look in one go:
+
+| Preset | Look |
+| --- | --- |
+| **Arcade** | The defaults: green, slightly rounded cells, a medium glow. |
+| **Green Screen** | A monochrome monitor: square cells nearly touching, heavy bloom and scanlines. |
+| **Amber Terminal** | The same monitor in amber. |
+| **LED Matrix** | A dot-matrix sign: round cells, wide gaps, no scanlines. |
+| **Neon** | Soft rounded cells and the strongest glow, pushed hard by the game. |
+| **Ice** | Cold blue, light scanlines, on a navy black. |
+| **Flat Pixels** | No glow, no scanlines, no gaps: plain pixels, for a wall that adds its own look. |
+
+A preset sets the palette, Cell Shape, Cell Gap, Glow, Scanlines, Reactive and the background
+colour. It never touches the game, the grid (a grid change restarts the game), the buttons,
+Background Alpha, Bricks From Clip or Mix, so trying looks doesn't disturb a game in progress or
+how the layer sits in your composition. Move any look control and Preset goes back to **Custom**.
+
+The same presets are in **Resolume's own preset menu**, the dropdown at the top of the panel, on
+both plugins, with four more the Preset control doesn't have: **Mono CRT** (white cells, heavy
+scanlines), **Lava** (Fire with the glow all the way up), **Candy Dots** (round Candy cells, wide
+gaps) and **Ice Blocks** (square Ice cells, a little glow). Coinop writes them the first time
+Resolume loads it, into `Documents/Resolume Arena/Presets/Sources/SW Coinop/` and
+`Presets/Video Effects/SW Coinop Over/`. It only replaces a preset it wrote and you haven't
+changed: edit one and yours stays, and delete one and it stays gone. Delete the whole folder to
+get them all back. Set `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+---
+
 ## Setting it up as a generator
 
 1. **Autoplay on, Skill around 0.6.** High enough to be watchable, low enough that it loses
@@ -123,3 +154,12 @@ until one cell is one fixture, and open the gaps.
 
 **Bricks feels unplayable.** Use the **Paddle** float from a fader rather than Left/Right pads.
 The game was tuned for a continuous control.
+
+**Coinop Over shows the game on black and the clip has gone.** That's v1.0.8 or earlier, where a
+bug bound the playfield over the incoming clip. Update to v1.0.9: the clip then shows through the
+background (55% by default), and at Mix 0 it comes through untouched.
+
+**Over transparency, the glow looks thin and the cells' edges look dark.** Also v1.0.8 or
+earlier: Resolume reads a source's colour as straight, and Coinop mixed its colours as if every
+pixel were opaque. From v1.0.9 the glow over a transparent background carries the same light as
+over an opaque black one (99%, measured in Arena 7.29, against 76% before).

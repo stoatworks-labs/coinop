@@ -178,6 +178,21 @@ for bundle in "Coinop" "Coinop Over"; do
 done
 
 #---------------------------------------------------------------------------
+step "Arena presets"
+#---------------------------------------------------------------------------
+# presets/arena.json is generated from source/Presets.h, and the XML CMake
+# compiles in is built from it by stoatworks-backend/resolume-presets. Both
+# must be current. The kit lives outside this repo, so a machine without the
+# backend checkout skips that half.
+python3 tools/arena_presets_table.py --check || fail "presets/arena.json is stale"
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [[ -f "$KIT" ]]; then
+	python3 "$KIT" build . --check || fail "presets/arena is stale against presets/arena.json"
+else
+	echo "   skipped the XML: no preset kit at $KIT (set ARENA_PRESETS_KIT)"
+fi
+
+#---------------------------------------------------------------------------
 step "Simulation (coinoptest)"
 #---------------------------------------------------------------------------
 "$BUILD/coinoptest"
@@ -186,6 +201,9 @@ step "Simulation (coinoptest)"
 step "Shader (coinopgl)"
 #---------------------------------------------------------------------------
 "$BUILD/coinopgl"
+# The straight-alpha checks, run once more against the premultiplied output
+# the browser demo uses: they must fail there, or they could not fail at all.
+"$BUILD/coinopgl" --alpha-negative > /dev/null || fail "coinopgl --alpha-negative: the straight-alpha checks did not fail on premultiplied output"
 
 #---------------------------------------------------------------------------
 step "Browser demo"

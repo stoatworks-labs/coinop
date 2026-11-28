@@ -62,6 +62,10 @@ uniform sampler2D InputTexture;
 uniform vec2  MaxUV;
 uniform float Mix;
 uniform int   ClipBricks;    //1: bricks show the clip through themselves
+#else
+//1 in the plugin: Resolume reads a SOURCE's pixels as straight alpha. Left at
+//0 by the browser demo, whose WebGL canvas composites premultiplied.
+uniform int   StraightOutput;
 #endif
 
 //Cell types. These match the Cell enum in Grid.h and the numbers are a
@@ -242,8 +246,11 @@ void main()
 	bool inside;
 	vec2 p = playfieldUV( uv, inside );
 
-	vec3 col = BackColor.rgb;
-	float alpha = BackColor.a;
+	//Everything below is PREMULTIPLIED, and every layer goes down with "over":
+	//that is what Resolume hands an effect and reads back from one. Mixing
+	//colours as if every pixel were opaque, as up to 1.0.8, darkened a cell's
+	//soft edge against a transparent background and squared the glow's alpha.
+	vec4 acc = vec4( BackColor.rgb * BackColor.a, BackColor.a );
 
 #ifdef COINOP_OVER_INPUT
 	vec2 clipUV = uv * MaxUV;
@@ -252,8 +259,7 @@ void main()
 	//The clip is underneath, the plugin's own background veils it, and the
 	//playfield draws on top. Background Alpha therefore keeps exactly the
 	//meaning it has in the source plugin.
-	col   = mix( clip.rgb, BackColor.rgb, BackColor.a );
-	alpha = max( clip.a, BackColor.a );
+	acc += clip * ( 1.0 - BackColor.a );
 #endif
 
 	if( inside )
@@ -294,14 +300,18 @@ void main()
 
 #ifdef COINOP_OVER_INPUT
 			//The reason the effect variant exists: the brick field is the clip.
-			//Breaking a brick punches a hole through to the layer below.
+			//Breaking a brick punches a hole through to the layer below. The
+			//clip's own colour, so its alpha comes out first.
 			if( ClipBricks == 1 && type == CELL_BRICK )
-				cc = clip.rgb * ( 0.65 + 0.35 * shade ) * boost;
+			{
+				vec3 straight = clip.a > 0.0 ? min( clip.rgb / clip.a, vec3( 1.0 ) ) : vec3( 0.0 );
+				cc = straight * ( 0.65 + 0.35 * shade ) * boost;
+			}
 #endif
 
+			//An opaque cell at this coverage, over what is there.
 			float cov = cellCoverage( local, px );
-			col = mix( col, cc, cov );
-			alpha = max( alpha, cov );
+			acc = vec4( cc, 1.0 ) * cov + acc * ( 1.0 - cov );
 		}
 
 		//---------------------------------------------------------------
@@ -331,26 +341,34 @@ void main()
 				}
 			}
 
-			col += bloom * Glow * 0.28 * boost;
-			alpha = max( alpha, min( 1.0, length( bloom ) * Glow * 0.28 ) );
+			//Light, added: over an opaque background it brightens, exactly as
+			//before; over transparency it is a halo whose alpha is its
+			//brightest channel, so the colour it carries is never above 1.
+			vec3 light  = bloom * Glow * 0.28 * boost;
+			float cover = min( 1.0, max( light.r, max( light.g, light.b ) ) );
+			acc.rgb += light;
+			acc.a    = acc.a + cover * ( 1.0 - acc.a );
 		}
 	}
 
 	//Scanlines, in output space rather than cell space -- they are a property
 	//of the imagined display, not of the playfield, so they must not scale with
-	//the grid.
+	//the grid. They darken the colour and leave the alpha alone.
 	if( Scanline > 0.001 )
 	{
 		float line = 0.5 + 0.5 * cos( uv.y * Resolution.y * 3.14159265 );
-		col *= mix( 1.0, 0.55 + 0.45 * line, clamp( Scanline, 0.0, 1.0 ) );
+		acc.rgb *= mix( 1.0, 0.55 + 0.45 * line, clamp( Scanline, 0.0, 1.0 ) );
 	}
 
 #ifdef COINOP_OVER_INPUT
-	col   = mix( clip.rgb, col, clamp( Mix, 0.0, 1.0 ) );
-	alpha = mix( clip.a, alpha, clamp( Mix, 0.0, 1.0 ) );
+	acc = mix( clip, acc, clamp( Mix, 0.0, 1.0 ) );
+	fragColor = clamp( acc, 0.0, 1.0 );
+#else
+	acc = clamp( acc, 0.0, 1.0 );
+	fragColor = ( StraightOutput != 0 && acc.a > 0.0 )
+	          ? vec4( min( acc.rgb / acc.a, vec3( 1.0 ) ), acc.a )
+	          : acc;
 #endif
-
-	fragColor = vec4( col, clamp( alpha, 0.0, 1.0 ) );
 }
 )";
 

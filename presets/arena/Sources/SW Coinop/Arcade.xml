@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Arcade" uniqueId="CO01" className="SW Coinop">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <VideoSource storage="0" name="VideoSource" type="GeneratorVideoSource">
+    <RenderPass name="SW Coinop" type="FFGLGenerator" uniqueTypeId="CO01" uniqueId="2593054660112" baseType="Generator">
+      <Params name="Params">
+        <ParamChoice name="Palette" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Cell Shape" T="DOUBLE" default="0.25" value="0.25">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Cell Gap" T="DOUBLE" default="0.18000000715255737" value="0.18">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Glow" T="DOUBLE" default="0.44999998807907104" value="0.45">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Scanlines" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Reactive" T="DOUBLE" default="0.3499999940395355" value="0.35">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background Red" T="DOUBLE" default="0.019999999552965164" value="0.02">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background Green" T="DOUBLE" default="0.019999999552965164" value="0.02">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Background Blue" T="DOUBLE" default="0.029999999329447746" value="0.03">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Preset" T="FLOAT" default="0" value="1" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="CO01"/>
+    </RenderPass>
+  </VideoSource>
+</Preset>

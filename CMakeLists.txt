@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Coinop
-    VERSION 1.0.8
+    VERSION 1.0.9
     LANGUAGES CXX
 )
 
@@ -152,11 +152,27 @@ if(COINOP_BUILD_PLUGINS)
         source/Shaders.cpp
         source/Coinop.h
         source/Coinop.cpp
+        source/Presets.h
+        source/ArenaPresets.h
+        source/ArenaPresets.cpp
     )
 
     target_include_directories(coinop_core PUBLIC source)
     target_link_libraries(coinop_core PUBLIC coinop_sim ffgl::sdk)
     set_target_properties(coinop_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    # `Scoped... name( GLuint( unit ) )` declares a function, not an object, and
+    # up to 1.0.8 that cost Coinop Over its clip (AGENTS.md). Clang warned on
+    # every build and nobody read it, so here it stops the build.
+    target_compile_options(coinop_core PRIVATE
+        $<$<CXX_COMPILER_ID:AppleClang,Clang>:-Werror=vexing-parse>)
+
+    # Resolume's own preset menu: the XML in presets/arena is compiled in and
+    # written into Resolume's preset folders on first load, both plugins'
+    # presets in both bundles, under one ledger keyed by CO01. See
+    # source/ArenaPresets.h. Anywhere but Resolume it writes nothing.
+    include(cmake/ArenaPresets.cmake)
+    arena_presets_embed(coinop_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" CO01)
 
     if(NOT APPLE)
         find_package(GLEW REQUIRED)

@@ -59,6 +59,10 @@ public:
 private:
 	void UpdateClock();
 
+	/// Copies a factory preset into the parameters it covers and tells the
+	/// host to re-read them. 0 is Custom and changes nothing.
+	void ApplyPreset( int presetIndex );
+
 public:
 	FFResult SetTime( double time ) override;
 

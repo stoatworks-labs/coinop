@@ -86,6 +86,11 @@ enum ParamId : unsigned int
 	PT_CLIP_BRICKS,
 	PT_MIX,
 
+	// The factory looks (Presets.h). After Mix and before the About block,
+	// which is display-only and stores nothing, so the ids that move are ones
+	// no composition holds a value for.
+	PT_PRESET,
+
 	// -- The Stoatworks About block ------------------------------------------
 	//
 	// One display-only text line, then one button per link the block carries:

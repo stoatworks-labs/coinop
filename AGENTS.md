@@ -275,6 +275,67 @@ happens to get for free.
 
 ---
 
+## Alpha: what Resolume reads, and why the source divides
+
+Measured in Arena 7.29: Resolume reads a **source's** pixels as straight
+colour, hands an **effect** premultiplied input, and reads an effect's output
+as premultiplied. So the cell shader composites premultiplied throughout
+(background, cells at their coverage, the glow as light added with alpha equal
+to its brightest channel) and only the source divides by alpha at the very end,
+behind the `StraightOutput` uniform, which `Coinop.cpp` sets to 1 for the
+source and the effect never declares.
+
+Up to 1.0.8 the shader mixed colours as if every pixel were opaque. That is
+right only over an opaque background, which is why nothing offline caught it:
+over transparency a cell's soft edge faded towards the background's colour as
+well as its alpha, and the glow was dimmed twice (76% of its light, against
+99% now, in Arena). `coinopgl --alpha` checks the source over a transparent
+background; `--alpha-negative` renders the same frame with `StraightOutput` 0,
+as the browser demo does, and verify.sh requires those checks to fail there.
+
+The browser demo leaves `StraightOutput` at 0 on purpose: its WebGL canvas
+composites premultiplied, and the default Background Alpha of 1 makes the two
+identical anyway.
+
+## The most vexing parse cost the effect its clip
+
+`ffglex::ScopedSamplerActivation cellSampler( GLuint( cellUnit ) );` declares a
+**function** named `cellSampler`, not a sampler activation: the inner
+parentheses read as a parameter declaration. So up to 1.0.8 the cell texture
+was bound to whatever unit was active, which in the effect was unit 0, on top
+of the clip. Coinop Over drew the game on black, and Background Alpha, Bricks
+From Clip and Mix had nothing to blend. Seen in Arena 7.29: Mix 0 went black
+instead of showing the clip.
+
+Nothing offline could see it, because `coinopgl` drives the shader directly
+and sets its own texture units. Clang did say so (`-Wvexing-parse`) on every
+build. The fix is braces: `cellSampler{ GLuint( cellUnit ) }`, and
+`-Werror=vexing-parse` on `coinop_core` (CMakeLists.txt) now stops the build
+instead of warning.
+
+## Arena presets
+
+`source/Presets.h` is the factory looks behind the **Preset** control: the
+palette, cells, glow, scanlines, Reactive and the background colour, never the
+game, the grid, the buttons, Background Alpha, Bricks From Clip or Mix (the
+header says why). `tools/arena_presets_table.py` turns that table into
+`presets/arena.json`, adding the Arena-only extras in
+`presets/arena-extra.json`, and stoatworks-backend's
+`resolume-presets/arena_presets.py build .` turns that into the XML in
+`presets/arena/`, which CMake compiles into both bundles. On first load in
+Arena or Avenue, `ArenaPresets.cpp` (vendored from the backend by its
+`sync.sh`: never edit the copy here) writes them into Resolume's preset
+folders under one ledger keyed `CO01`.
+
+Change a preset: edit `Presets.h`, run the table tool, then the kit's build,
+rebuild, and check in a running Arena with `arena_presets.py check .`. Add a
+preset to `Presets.h` and the schema in `presets/arena-schema.json` has to be
+re-harvested from Arena (`arena_presets.py harvest .`), because the Preset
+dropdown's options are part of it. verify.sh fails if `arena.json` or the XML
+is stale.
+
+---
+
 ## Naming, and the line the games are written to
 
 The mechanics are the public domain part; the names are not. *Breakout* and
@@ -333,9 +394,10 @@ Verified offline, in two harnesses, on macOS:
   the arithmetic behind its ramp terminating. Plus, for every game: only
   known cell types are ever written, `Draw` is pure, extreme grid sizes still
   draw, and the whole thing survives a jittery frame clock.
-- `coinopgl` — 33 checks. Both shader variants compile and link, all fourteen
+- `coinopgl` — 36 checks. Both shader variants compile and link, all fourteen
   games render lit cells rather than a flat background, the letterbox lands
-  exactly where it should, and no GL error is raised.
+  exactly where it should, no GL error is raised, and the source is right over
+  transparency (see the alpha section above).
 
 The four assertions worth knowing are the ones that failed first and were the
 point of writing the test: Stacker and Reflex both terminating at Skill 1.0,
@@ -357,10 +419,15 @@ the bottom border, and how Reflex and Duel were found leaving two-thirds of the
 playfield empty. A passing harness means the rules are right, not that there is
 anything on screen.
 
-**It has never been loaded into Resolume.** Only compiled, simulated, rendered
-and measured offline. The FFGL parameter and clock plumbing in `Coinop.cpp` is
-the part no harness here can exercise — check it in your own rig before trusting
-it in a show. The Windows build has never been compiled at all.
+**In Resolume, from 1.0.9.** Arena 7.29 on macOS, over its REST API: both
+plugins load, all 22 presets recall exactly, the effect shows its clip, and the
+source's transparency was measured over an opaque layer. The Windows build
+(compiled by the release workflow since v0.2.0) is loaded into Arena 7.27.1 on
+a VM with software rendering by plugin-bench's gate: registration, every
+control's name, order, type, range and default, the presets, and a frame with
+content. Not checked in a host: the buttons from a real MIDI controller (the
+latching is checked offline), a vendor Windows driver, and a show. Loading it
+is what found the effect's lost clip, which every offline check had passed.
 
 ## Notes
 

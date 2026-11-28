@@ -5,9 +5,10 @@
 > offline harness that drives the real game classes with no graphics API present and
 > asserts on simulation state (that the snake is a given length, that the ball's vertical
 > component never collapses, that a match ends), and a second harness compiles the shaders
-> in a headless GL context and measures what they draw (see [Status](#status)). It's
-> **never been loaded into Resolume**. Check it in your own rig before you trust it in a
-> show.
+> in a headless GL context and measures what they draw (see [Status](#status)). From
+> v1.0.9 it's also been loaded into Resolume Arena on macOS and on Windows and checked
+> there; what that covers, and what it doesn't, is under [Status](#status). Check it in
+> your own rig before you trust it in a show.
 
 Fourteen playable arcade games for [Resolume](https://resolume.com) Arena and
 Avenue, as a pair of FFGL plugins. You can drive them with MIDI or OSC, or leave
@@ -86,6 +87,50 @@ MIDI- or OSC-map any of them, so every control is a parameter:
 | **Skill** | How competent the autopilot is. At 1.0 it plays a long game. |
 | **Seed** | Same seed, same game. |
 
+## Presets
+
+**Preset** picks a whole cabinet look in one go: Arcade (the defaults), Green
+Screen, Amber Terminal, LED Matrix, Neon, Ice and Flat Pixels. A preset sets the
+palette, the cell shape and gap, the glow, the scanlines, how hard the game's
+own events push the picture (Reactive) and the background colour. It leaves the
+game alone, and the grid, because changing the grid restarts the game; and it
+leaves Background Alpha, Bricks From Clip and Mix alone, because those are how
+the layer sits in your composition. Move any look control and Preset goes back
+to Custom.
+
+From v1.0.9 the presets are also in **Resolume's own preset menu**, the
+dropdown at the top of the panel, on both plugins: the seven above, which also
+set the Preset control so the two agree, and four the Preset control doesn't
+have:
+
+- **Mono CRT**: white cells under heavy scanlines.
+- **Lava**: the Fire palette with the glow all the way up.
+- **Candy Dots**: round Candy cells with wide gaps.
+- **Ice Blocks**: square Ice cells, a little glow.
+
+There's nothing to install. The first time Arena or Avenue loads Coinop, it
+writes them into `Documents/Resolume Arena/Presets/Sources/SW Coinop/` and
+`Presets/Video Effects/SW Coinop Over/` before Resolume reads those folders, so
+they're there on the first launch. Coinop only replaces a preset it wrote and
+you haven't changed: edit one and yours stays, and delete one and it stays
+gone. Delete the whole folder to get them all back. Set
+`STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
+
+## Transparency
+
+**Coinop Over lost the clip up to v1.0.8.** A C++ slip bound the playfield over
+the incoming clip, so in Resolume the effect drew the game on black: the
+background tint, Bricks From Clip and Mix all had nothing to work with. Fixed
+in v1.0.9, and checked in Arena 7.29: at Mix 0 the clip comes through
+untouched, and at the defaults it shows through the 55% background.
+
+**The Coinop source's glow was thin over transparency up to v1.0.8.** Resolume
+reads a source's pixels as straight colour, and Coinop mixed its colours as if
+every pixel were opaque. With Background Alpha at 0 over a black layer, the
+glow kept 76% of the light it has on an opaque black background. From v1.0.9
+it keeps 99%, and a cell's soft edge keeps the cell's colour instead of fading
+to the background's. Measured in Arena 7.29.
+
 <!-- downloads:start -->
 
 ## Download
@@ -147,19 +192,33 @@ Verified offline on macOS, in two harnesses:
   divers rejoining, Trails' head-on symmetry, Reflex's closing window,
   Rafters' one-cell collision, Duel's round limit, Flapper's swept collision
   and its difficulty ramp.
-- **`coinopgl`:** 33 checks, headless CGL. Both shader variants compile and
+- **`coinopgl`:** 36 checks, headless CGL. Both shader variants compile and
   link, all fourteen games render lit cells, the letterbox lands exactly where
-  it should, and there's no GL error.
+  it should, and there's no GL error. `--alpha` checks the source over
+  transparency: a cell's soft edge keeps the cell's colour, the glow carries
+  its light at partial alpha, and an opaque background is byte-identical
+  either way. `tools/verify.sh` also runs it against premultiplied output,
+  where it has to fail.
 
 - **`demo/tools/check_sim.mjs`:** the browser demo re-implements all fourteen
   games in JavaScript, and `coinoptest --grid` reduces each one to a digest of
   its playfield after a fixed run. All fourteen agree byte for byte.
 
-Not verified: the plugin's never been loaded into Resolume, and the FFGL
-parameter and clock plumbing is the part no harness here reaches. The Windows
-build does compile (v1.0.8 ships a Windows x64 installer and zip, and the
-release workflow builds the DLL on `windows-latest`), but nobody's loaded one
-into a Windows host.
+**Checked in Resolume from v1.0.9:**
+
+- **macOS:** Arena 7.29, through its REST API. All 22 presets are listed and
+  recall exactly, and the two transparency fixes were measured there (see
+  [Transparency](#transparency)).
+- **Windows:** Arena 7.27.1 on a VM with software rendering, through the
+  plugin-bench gate: both plugins register with the right name, id and
+  category, every control the host reports matches the declared one (name,
+  order, type, range, default), the presets are written on first launch and
+  recall exactly, and the frame has content. That says nothing about a vendor
+  graphics driver.
+
+Not verified: a real show, MIDI or OSC mapped onto the buttons in a live
+Resolume (the press latching is checked offline, not in a host), and a vendor
+Windows graphics driver.
 
 <!-- attributions:start -->
 This project is built on other people's work — see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).

@@ -1,6 +1,8 @@
 #include "Coinop.h"
 
+#include "ArenaPresets.h"
 #include "Diag.h"
+#include "Presets.h"
 #include "Shaders.h"
 
 #include <chrono>
@@ -22,6 +24,15 @@ double wallSeconds()
 	static const steady_clock::time_point start = steady_clock::now();
 	return duration_cast< duration< double > >( steady_clock::now() - start ).count();
 }
+
+/// The parameters a preset covers, in the order Presets.h lists them.
+constexpr unsigned int kPresetParamIDs[] = {
+	PT_PALETTE, PT_CELL_ROUND, PT_CELL_GAP, PT_GLOW, PT_SCANLINE, PT_REACTIVE,
+	PT_BACK_R, PT_BACK_G, PT_BACK_B,
+};
+
+static_assert( sizeof( kPresetParamIDs ) / sizeof( kPresetParamIDs[ 0 ] ) == presets::kParamCount,
+               "the preset table and the id list it is bound to have drifted apart" );
 
 // The buttons are declared one per link, so the run in the enum and the run the
 // block actually has must agree. They diverge the day somebody writes a user
@@ -83,6 +94,7 @@ CoinopPlugin::CoinopPlugin( bool over ) :
 
 	params[ PT_CLIP_BRICKS ] = overInput ? 1.0f : 0.0f;
 	params[ PT_MIX ]         = 1.0f;
+	params[ PT_PRESET ]      = 0.0f;
 
 	//-----------------------------------------------------------------------
 	// Parameters, in the order the host will show them. Groups collapse runs of
@@ -164,6 +176,17 @@ CoinopPlugin::CoinopPlugin( bool over ) :
 	SetParamInfof( PT_MIX, "Mix", FF_TYPE_STANDARD );
 	SetParamGroup( PT_CLIP_BRICKS, "Output" );
 	SetParamGroup( PT_MIX, "Output" );
+
+	// Factory looks. Element 0 is Custom; picking anything else copies that
+	// preset's values into the controls it covers and raises value events so
+	// the host redraws the sliders. Appended, never reordered: Resolume stores
+	// the element value, so a saved composition keeps meaning what it meant.
+	SetOptionParamInfo( PT_PRESET, "Preset", 1 + presets::kCount, params[ PT_PRESET ] );
+	SetParamElementInfo( PT_PRESET, 0, "Custom", 0.0f );
+	for( int i = 0; i < presets::kCount; ++i )
+		SetParamElementInfo( PT_PRESET, 1 + i, presets::kPresets[ i ].name, float( 1 + i ) );
+	SetParamGroup( PT_PRESET, "Preset" );
+
 	// The About block. Declared inline rather than through a helper, because
 	// SetParamInfo is protected on CFFGLPlugin and nothing outside the class
 	// can call it.
@@ -176,6 +199,11 @@ CoinopPlugin::CoinopPlugin( bool over ) :
 	for( unsigned int id = PT_ABOUT_TEXT; id < PT_COUNT; ++id )
 		SetParamGroup( id, "About" );
 
+	// Resolume's own preset menu, written before the host reads the folder.
+	// diag::init() first, so what the installer logs is kept: it is idempotent,
+	// and InitGL calls it again.
+	diag::init();
+	stoatworks::arena_presets::installBundled( &diag::info );
 
 	FFGLLog::LogToHost( "Coinop created" );
 }
@@ -242,8 +270,33 @@ FFResult CoinopPlugin::SetFloatParameter( unsigned int index, float value )
 	if( index >= PT_ABOUT_TEXT )
 		return stoatworks::about::handleParam( index - PT_ABOUT_TEXT, value ) ? FF_SUCCESS : FF_FAIL;
 
+	if( index == PT_PRESET )
+	{
+		const int chosen = int( std::lround( value ) );
+		if( chosen != int( std::lround( params[ PT_PRESET ] ) ) )
+			ApplyPreset( chosen );
+		return FF_SUCCESS;
+	}
+
 	const float previous = params[ index ];
 	params[ index ]      = value;
+
+	// A look control moved while a preset is active means the operator has
+	// taken over: the dropdown falls back to Custom. The equality guard
+	// matters -- hosts that honour the value events echo the preset's own
+	// values straight back through here, and that echo must not un-set it.
+	if( std::lround( params[ PT_PRESET ] ) > 0 && std::fabs( value - previous ) > 1e-4f )
+	{
+		for( unsigned int id : kPresetParamIDs )
+		{
+			if( id == index )
+			{
+				params[ PT_PRESET ] = 0.0f;
+				RaiseParamEvent( PT_PRESET, FF_EVENT_FLAG_VALUE );
+				break;
+			}
+		}
+	}
 
 	// Held state as well as the edge, for the games that want a level rather
 	// than an event -- thrust in Drift, and steering in Marchers.
@@ -269,6 +322,28 @@ FFResult CoinopPlugin::SetFloatParameter( unsigned int index, float value )
 float CoinopPlugin::GetFloatParameter( unsigned int index )
 {
 	return index < PT_COUNT ? params[ index ] : 0.0f;
+}
+
+void CoinopPlugin::ApplyPreset( int presetIndex )
+{
+	params[ PT_PRESET ] = float( presetIndex );
+
+	if( presetIndex <= 0 || presetIndex > presets::kCount )
+		return;// Custom: the sliders keep whatever they said
+
+	const presets::Preset& preset = presets::kPresets[ presetIndex - 1 ];
+	for( int j = 0; j < presets::kParamCount; ++j )
+	{
+		const unsigned int id = kPresetParamIDs[ j ];
+		if( std::fabs( params[ id ] - preset.v[ j ] ) <= 1e-6f )
+			continue;
+
+		// The copy is what changes the picture; the event only tells the host
+		// to re-read the slider. A host that ignores it renders the preset
+		// correctly and merely shows stale knobs.
+		params[ id ] = preset.v[ j ];
+		RaiseParamEvent( id, FF_EVENT_FLAG_VALUE );
+	}
 }
 
 //---------------------------------------------------------------------------
@@ -540,6 +615,11 @@ void CoinopPlugin::Render( int width, int height, GLuint inputTexture,
 	const int cellUnit = overInput ? 1 : 0;
 	shader.Set( "CellTexture", cellUnit );
 
+	// Resolume reads a source's pixels as straight alpha (measured in Arena
+	// 7.29), and an effect's as premultiplied, so only the source divides.
+	if( !overInput )
+		shader.Set( "StraightOutput", 1 );
+
 	if( overInput )
 	{
 		shader.Set( "InputTexture", 0 );
@@ -548,19 +628,25 @@ void CoinopPlugin::Render( int width, int height, GLuint inputTexture,
 		shader.Set( "ClipBricks", params[ PT_CLIP_BRICKS ] >= 0.5f ? 1 : 0 );
 	}
 
+	// Braces, not parentheses, around the unit: `cellSampler( GLuint( cellUnit ) )`
+	// is C++'s most vexing parse -- a declaration of a FUNCTION named
+	// cellSampler -- so up to 1.0.8 no unit was ever activated for the cells.
+	// In the effect they were bound over the clip on unit 0, and Coinop Over
+	// drew the game on black with the clip gone (seen in Arena 7.29: Mix 0
+	// went black instead of showing the clip).
 	if( overInput )
 	{
 		ffglex::ScopedSamplerActivation clipSampler( 0 );
 		ffglex::Scoped2DTextureBinding clipBinding( inputTexture );
 
-		ffglex::ScopedSamplerActivation cellSampler( GLuint( cellUnit ) );
+		ffglex::ScopedSamplerActivation cellSampler{ GLuint( cellUnit ) };
 		ffglex::Scoped2DTextureBinding cellBinding( cellTexture );
 
 		quad.Draw();
 	}
 	else
 	{
-		ffglex::ScopedSamplerActivation cellSampler( GLuint( cellUnit ) );
+		ffglex::ScopedSamplerActivation cellSampler{ GLuint( cellUnit ) };
 		ffglex::Scoped2DTextureBinding cellBinding( cellTexture );
 
 		quad.Draw();

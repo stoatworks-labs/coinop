@@ -1,0 +1,367 @@
+{
+  "SW Coinop": {
+    "kind": "source",
+    "uid": "CO01",
+    "keep": [
+      "Game",
+      "Speed",
+      "Difficulty",
+      "Skill",
+      "Autoplay",
+      "Seed",
+      "Grid",
+      "Aspect",
+      "Scaling",
+      "Paddle",
+      "Background Alpha",
+      "Bricks From Clip",
+      "Mix"
+    ],
+    "presets": [
+      {
+        "name": "Arcade",
+        "params": {
+          "Palette": "Phosphor",
+          "Cell Shape": 0.25,
+          "Cell Gap": 0.18,
+          "Glow": 0.45,
+          "Scanlines": 0.0,
+          "Reactive": 0.35,
+          "Background Red": 0.02,
+          "Background Green": 0.02,
+          "Background Blue": 0.03,
+          "Preset": "Arcade"
+        }
+      },
+      {
+        "name": "Green Screen",
+        "params": {
+          "Palette": "Phosphor",
+          "Cell Shape": 0.0,
+          "Cell Gap": 0.08,
+          "Glow": 0.7,
+          "Scanlines": 0.55,
+          "Reactive": 0.2,
+          "Background Red": 0.0,
+          "Background Green": 0.035,
+          "Background Blue": 0.015,
+          "Preset": "Green Screen"
+        }
+      },
+      {
+        "name": "Amber Terminal",
+        "params": {
+          "Palette": "Amber",
+          "Cell Shape": 0.05,
+          "Cell Gap": 0.1,
+          "Glow": 0.6,
+          "Scanlines": 0.45,
+          "Reactive": 0.2,
+          "Background Red": 0.035,
+          "Background Green": 0.02,
+          "Background Blue": 0.0,
+          "Preset": "Amber Terminal"
+        }
+      },
+      {
+        "name": "LED Matrix",
+        "params": {
+          "Palette": "Fire",
+          "Cell Shape": 1.0,
+          "Cell Gap": 0.42,
+          "Glow": 0.5,
+          "Scanlines": 0.0,
+          "Reactive": 0.4,
+          "Background Red": 0.015,
+          "Background Green": 0.005,
+          "Background Blue": 0.005,
+          "Preset": "LED Matrix"
+        }
+      },
+      {
+        "name": "Neon",
+        "params": {
+          "Palette": "Candy",
+          "Cell Shape": 0.6,
+          "Cell Gap": 0.3,
+          "Glow": 0.9,
+          "Scanlines": 0.0,
+          "Reactive": 0.7,
+          "Background Red": 0.02,
+          "Background Green": 0.0,
+          "Background Blue": 0.04,
+          "Preset": "Neon"
+        }
+      },
+      {
+        "name": "Ice",
+        "params": {
+          "Palette": "Ice",
+          "Cell Shape": 0.35,
+          "Cell Gap": 0.26,
+          "Glow": 0.65,
+          "Scanlines": 0.2,
+          "Reactive": 0.45,
+          "Background Red": 0.0,
+          "Background Green": 0.012,
+          "Background Blue": 0.035,
+          "Preset": "Ice"
+        }
+      },
+      {
+        "name": "Flat Pixels",
+        "params": {
+          "Palette": "Mono",
+          "Cell Shape": 0.0,
+          "Cell Gap": 0.0,
+          "Glow": 0.0,
+          "Scanlines": 0.0,
+          "Reactive": 0.0,
+          "Background Red": 0.0,
+          "Background Green": 0.0,
+          "Background Blue": 0.0,
+          "Preset": "Flat Pixels"
+        }
+      },
+      {
+        "name": "Mono CRT",
+        "params": {
+          "Palette": "Mono",
+          "Cell Shape": 0.1,
+          "Cell Gap": 0.06,
+          "Glow": 0.55,
+          "Scanlines": 0.65,
+          "Reactive": 0.25,
+          "Background Red": 0.01,
+          "Background Green": 0.01,
+          "Background Blue": 0.012
+        }
+      },
+      {
+        "name": "Lava",
+        "params": {
+          "Palette": "Fire",
+          "Cell Shape": 0.5,
+          "Cell Gap": 0.2,
+          "Glow": 1.0,
+          "Scanlines": 0.0,
+          "Reactive": 0.8,
+          "Background Red": 0.03,
+          "Background Green": 0.005,
+          "Background Blue": 0.0
+        }
+      },
+      {
+        "name": "Candy Dots",
+        "params": {
+          "Palette": "Candy",
+          "Cell Shape": 1.0,
+          "Cell Gap": 0.5,
+          "Glow": 0.3,
+          "Scanlines": 0.0,
+          "Reactive": 0.5,
+          "Background Red": 0.03,
+          "Background Green": 0.02,
+          "Background Blue": 0.04
+        }
+      },
+      {
+        "name": "Ice Blocks",
+        "params": {
+          "Palette": "Ice",
+          "Cell Shape": 0.0,
+          "Cell Gap": 0.12,
+          "Glow": 0.2,
+          "Scanlines": 0.0,
+          "Reactive": 0.3,
+          "Background Red": 0.0,
+          "Background Green": 0.0,
+          "Background Blue": 0.02
+        }
+      }
+    ]
+  },
+  "SW Coinop Over": {
+    "kind": "effect",
+    "uid": "CO02",
+    "keep": [
+      "Game",
+      "Speed",
+      "Difficulty",
+      "Skill",
+      "Autoplay",
+      "Seed",
+      "Grid",
+      "Aspect",
+      "Scaling",
+      "Paddle",
+      "Background Alpha",
+      "Bricks From Clip",
+      "Mix",
+      "Opacity"
+    ],
+    "presets": [
+      {
+        "name": "Arcade",
+        "params": {
+          "Palette": "Phosphor",
+          "Cell Shape": 0.25,
+          "Cell Gap": 0.18,
+          "Glow": 0.45,
+          "Scanlines": 0.0,
+          "Reactive": 0.35,
+          "Background Red": 0.02,
+          "Background Green": 0.02,
+          "Background Blue": 0.03,
+          "Preset": "Arcade"
+        }
+      },
+      {
+        "name": "Green Screen",
+        "params": {
+          "Palette": "Phosphor",
+          "Cell Shape": 0.0,
+          "Cell Gap": 0.08,
+          "Glow": 0.7,
+          "Scanlines": 0.55,
+          "Reactive": 0.2,
+          "Background Red": 0.0,
+          "Background Green": 0.035,
+          "Background Blue": 0.015,
+          "Preset": "Green Screen"
+        }
+      },
+      {
+        "name": "Amber Terminal",
+        "params": {
+          "Palette": "Amber",
+          "Cell Shape": 0.05,
+          "Cell Gap": 0.1,
+          "Glow": 0.6,
+          "Scanlines": 0.45,
+          "Reactive": 0.2,
+          "Background Red": 0.035,
+          "Background Green": 0.02,
+          "Background Blue": 0.0,
+          "Preset": "Amber Terminal"
+        }
+      },
+      {
+        "name": "LED Matrix",
+        "params": {
+          "Palette": "Fire",
+          "Cell Shape": 1.0,
+          "Cell Gap": 0.42,
+          "Glow": 0.5,
+          "Scanlines": 0.0,
+          "Reactive": 0.4,
+          "Background Red": 0.015,
+          "Background Green": 0.005,
+          "Background Blue": 0.005,
+          "Preset": "LED Matrix"
+        }
+      },
+      {
+        "name": "Neon",
+        "params": {
+          "Palette": "Candy",
+          "Cell Shape": 0.6,
+          "Cell Gap": 0.3,
+          "Glow": 0.9,
+          "Scanlines": 0.0,
+          "Reactive": 0.7,
+          "Background Red": 0.02,
+          "Background Green": 0.0,
+          "Background Blue": 0.04,
+          "Preset": "Neon"
+        }
+      },
+      {
+        "name": "Ice",
+        "params": {
+          "Palette": "Ice",
+          "Cell Shape": 0.35,
+          "Cell Gap": 0.26,
+          "Glow": 0.65,
+          "Scanlines": 0.2,
+          "Reactive": 0.45,
+          "Background Red": 0.0,
+          "Background Green": 0.012,
+          "Background Blue": 0.035,
+          "Preset": "Ice"
+        }
+      },
+      {
+        "name": "Flat Pixels",
+        "params": {
+          "Palette": "Mono",
+          "Cell Shape": 0.0,
+          "Cell Gap": 0.0,
+          "Glow": 0.0,
+          "Scanlines": 0.0,
+          "Reactive": 0.0,
+          "Background Red": 0.0,
+          "Background Green": 0.0,
+          "Background Blue": 0.0,
+          "Preset": "Flat Pixels"
+        }
+      },
+      {
+        "name": "Mono CRT",
+        "params": {
+          "Palette": "Mono",
+          "Cell Shape": 0.1,
+          "Cell Gap": 0.06,
+          "Glow": 0.55,
+          "Scanlines": 0.65,
+          "Reactive": 0.25,
+          "Background Red": 0.01,
+          "Background Green": 0.01,
+          "Background Blue": 0.012
+        }
+      },
+      {
+        "name": "Lava",
+        "params": {
+          "Palette": "Fire",
+          "Cell Shape": 0.5,
+          "Cell Gap": 0.2,
+          "Glow": 1.0,
+          "Scanlines": 0.0,
+          "Reactive": 0.8,
+          "Background Red": 0.03,
+          "Background Green": 0.005,
+          "Background Blue": 0.0
+        }
+      },
+      {
+        "name": "Candy Dots",
+        "params": {
+          "Palette": "Candy",
+          "Cell Shape": 1.0,
+          "Cell Gap": 0.5,
+          "Glow": 0.3,
+          "Scanlines": 0.0,
+          "Reactive": 0.5,
+          "Background Red": 0.03,
+          "Background Green": 0.02,
+          "Background Blue": 0.04
+        }
+      },
+      {
+        "name": "Ice Blocks",
+        "params": {
+          "Palette": "Ice",
+          "Cell Shape": 0.0,
+          "Cell Gap": 0.12,
+          "Glow": 0.2,
+          "Scanlines": 0.0,
+          "Reactive": 0.3,
+          "Background Red": 0.0,
+          "Background Green": 0.0,
+          "Background Blue": 0.02
+        }
+      }
+    ]
+  }
+}

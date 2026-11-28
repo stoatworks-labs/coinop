@@ -1,0 +1,512 @@
+{
+  "SW Coinop": {
+    "uid": "CO01",
+    "kind": "source",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Game",
+        "type": "choice",
+        "options": [
+          "Snake",
+          "Bricks",
+          "Marchers",
+          "Rally",
+          "Drift",
+          "Stacker",
+          "Chase",
+          "Girders",
+          "Swarm",
+          "Trails",
+          "Reflex",
+          "Rafters",
+          "Duel",
+          "Flapper"
+        ],
+        "default": "Snake",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Difficulty",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Skill",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6499999761581421
+      },
+      {
+        "name": "Autoplay",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Seed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Grid",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.41522741317749023
+      },
+      {
+        "name": "Aspect",
+        "type": "choice",
+        "options": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "32:9",
+          "9:16"
+        ],
+        "default": "16:9",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Scaling",
+        "type": "choice",
+        "options": [
+          "Fit",
+          "Fill",
+          "Stretch"
+        ],
+        "default": "Fit",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Paddle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Palette",
+        "type": "choice",
+        "options": [
+          "Phosphor",
+          "Amber",
+          "Ice",
+          "Candy",
+          "Mono",
+          "Fire"
+        ],
+        "default": "Phosphor",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Cell Shape",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Cell Gap",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.18000000715255737
+      },
+      {
+        "name": "Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Scanlines",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Reactive",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Background Red",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.019999999552965164
+      },
+      {
+        "name": "Background Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.019999999552965164
+      },
+      {
+        "name": "Background Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.029999999329447746
+      },
+      {
+        "name": "Background Alpha",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Bricks From Clip",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Arcade",
+          "Green Screen",
+          "Amber Terminal",
+          "LED Matrix",
+          "Neon",
+          "Ice",
+          "Flat Pixels"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      }
+    ]
+  },
+  "SW Coinop Over": {
+    "uid": "CO02",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Game",
+        "type": "choice",
+        "options": [
+          "Snake",
+          "Bricks",
+          "Marchers",
+          "Rally",
+          "Drift",
+          "Stacker",
+          "Chase",
+          "Girders",
+          "Swarm",
+          "Trails",
+          "Reflex",
+          "Rafters",
+          "Duel",
+          "Flapper"
+        ],
+        "default": "Snake",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Difficulty",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Skill",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6499999761581421
+      },
+      {
+        "name": "Autoplay",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Seed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Grid",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.41522741317749023
+      },
+      {
+        "name": "Aspect",
+        "type": "choice",
+        "options": [
+          "16:9",
+          "4:3",
+          "1:1",
+          "32:9",
+          "9:16"
+        ],
+        "default": "16:9",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Scaling",
+        "type": "choice",
+        "options": [
+          "Fit",
+          "Fill",
+          "Stretch"
+        ],
+        "default": "Fit",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Paddle",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Palette",
+        "type": "choice",
+        "options": [
+          "Phosphor",
+          "Amber",
+          "Ice",
+          "Candy",
+          "Mono",
+          "Fire"
+        ],
+        "default": "Phosphor",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Cell Shape",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Cell Gap",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.18000000715255737
+      },
+      {
+        "name": "Glow",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Scanlines",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Reactive",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Background Red",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.019999999552965164
+      },
+      {
+        "name": "Background Green",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.019999999552965164
+      },
+      {
+        "name": "Background Blue",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.029999999329447746
+      },
+      {
+        "name": "Background Alpha",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.550000011920929
+      },
+      {
+        "name": "Bricks From Clip",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Arcade",
+          "Green Screen",
+          "Amber Terminal",
+          "LED Matrix",
+          "Neon",
+          "Ice",
+          "Flat Pixels"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0
+        ],
+        "default_value": 0.0
+      }
+    ]
+  }
+}

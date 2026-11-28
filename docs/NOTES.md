@@ -92,6 +92,37 @@ ghost piece and no preview, and takes colour from the palette by role. See
 AGENTS.md "Naming" and `source/games/Stacker.h`.
 
 
+## v1.0.9, 2026-11-28 — first time in Resolume: the effect had lost its clip
+
+First load into a real Arena (7.29 on this Mac, over REST), as part of the
+fleet's Arena-presets pass. Three things came out of it.
+
+**Coinop Over drew the game on black.** `ScopedSamplerActivation
+cellSampler( GLuint( cellUnit ) )` is the most vexing parse: a function
+declaration, so no unit was activated and the cell texture was bound over the
+clip on unit 0. Mix 0 went black in Arena instead of showing the clip; after
+the fix (braces) the carrier picture shows through the 55% background and is
+untouched at Mix 0. Every offline check had passed, because `coinopgl` sets its
+own texture units, and Clang had been printing `-Wvexing-parse` on every build.
+It is now `-Werror` on `coinop_core`.
+
+**The source's glow over transparency was dimmed twice.** Arena reads a
+source as straight alpha. Measured with Bricks on Mono, Glow 1, background
+black: halo light per cell pixel over transparency was 76% of the opaque
+figure on 1.0.8 and 99% on 1.0.9. The shader now composites premultiplied and
+the source divides at the end (`StraightOutput`). The background itself was
+right on both (50% white read 0.505 of full, 25% read 0.255), because a flat
+background has nothing to mix.
+
+**Presets.** A Preset control with seven looks (Presets.h) and 22 Arena
+presets, 11 per plugin, all recalled exactly in Arena 7.29.
+
+Small things: `SetStraightOutputForTest` was declared and never called, so it
+went, and the uniform is a constant 1 on the source. The test cell in
+`coinopgl --alpha` needs a Cell Gap: with no gap a cell's edge meets the empty
+neighbour, which draws nothing over it, so the edge is hard and there is no
+soft pixel to check.
+
 ## v0.3.0, 2026-08-06 — Flapper, the fourteenth
 
 One button against gravity through gaps in a scrolling wall. **Cost no new cell

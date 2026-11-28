@@ -280,6 +280,143 @@ std::vector< uint8_t > RenderGame( GLuint prog, GameId id, int outW, int outH, b
 	return pixels;
 }
 
+/// One cell, alone in the middle of a 5x5 playfield over a TRANSPARENT
+/// background, rendered through the source shader. Returns RGBA, bottom row
+/// first. `straight` is the StraightOutput uniform the plugin sets for the
+/// source; the demo leaves it 0.
+std::vector< uint8_t > RenderLoneCell( GLuint prog, int outW, int outH, bool straight, float backAlpha )
+{
+	const int gw = 5, gh = 5;
+	std::vector< uint8_t > cells( size_t( gw * gh ) * 4, 0 );
+	uint8_t* centre = &cells[ ( size_t( 2 ) * gw + 2 ) * 4 ];
+	centre[ 0 ] = 4;   // CELL_FOOD
+	centre[ 1 ] = 255; // full shade
+	centre[ 2 ] = 0;
+
+	GLuint cellTex = 0;
+	glGenTextures( 1, &cellTex );
+	glBindTexture( GL_TEXTURE_2D, cellTex );
+	glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
+	glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+	glPixelStorei( GL_UNPACK_ALIGNMENT, 4 );
+	glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8UI, gw, gh, 0, GL_RGBA_INTEGER, GL_UNSIGNED_BYTE, cells.data() );
+
+	GLuint fbo = 0, colour = 0;
+	glGenTextures( 1, &colour );
+	glBindTexture( GL_TEXTURE_2D, colour );
+	glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, outW, outH, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr );
+	glGenFramebuffers( 1, &fbo );
+	glBindFramebuffer( GL_FRAMEBUFFER, fbo );
+	glFramebufferTexture2D( GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colour, 0 );
+
+	const float verts[] = { -1, -1, 0, 0, 1, -1, 1, 0, -1, 1, 0, 1, 1, 1, 1, 1 };
+	GLuint vao = 0, vbo = 0;
+	glGenVertexArrays( 1, &vao );
+	glBindVertexArray( vao );
+	glGenBuffers( 1, &vbo );
+	glBindBuffer( GL_ARRAY_BUFFER, vbo );
+	glBufferData( GL_ARRAY_BUFFER, sizeof( verts ), verts, GL_STATIC_DRAW );
+	glEnableVertexAttribArray( 0 );
+	glVertexAttribPointer( 0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), nullptr );
+	glEnableVertexAttribArray( 1 );
+	glVertexAttribPointer( 1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof( float ), reinterpret_cast< void* >( 2 * sizeof( float ) ) );
+
+	glViewport( 0, 0, outW, outH );
+	glClearColor( 0, 0, 0, 0 );
+	glClear( GL_COLOR_BUFFER_BIT );
+	glUseProgram( prog );
+	SetF2( prog, "GridSize", float( gw ), float( gh ) );
+	SetF2( prog, "Resolution", float( outW ), float( outH ) );
+	SetI( prog, "FitMode", 2 );
+	SetI( prog, "PaletteMode", 0 );
+	SetF( prog, "CellRound", 1.0f );
+	// A gap, so the cell's edge falls inside its own square and gets the
+	// shader's one-pixel soft edge. At no gap it meets the empty neighbour,
+	// which draws nothing over it, so the edge is hard.
+	SetF( prog, "CellGap", 0.5f );
+	SetF( prog, "Glow", 0.45f );
+	SetF( prog, "Scanline", 0.0f );
+	SetF( prog, "Reactive", 0.0f );
+	SetF( prog, "Intensity", 0.0f );
+	SetF4( prog, "BackColor", 0.0f, 0.0f, 0.0f, backAlpha );
+	SetI( prog, "StraightOutput", straight ? 1 : 0 );
+	SetI( prog, "CellTexture", 0 );
+	glActiveTexture( GL_TEXTURE0 );
+	glBindTexture( GL_TEXTURE_2D, cellTex );
+	glDrawArrays( GL_TRIANGLE_STRIP, 0, 4 );
+	glFinish();
+
+	std::vector< uint8_t > pixels( size_t( outW ) * size_t( outH ) * 4 );
+	glReadPixels( 0, 0, outW, outH, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data() );
+
+	glDeleteBuffers( 1, &vbo );
+	glDeleteVertexArrays( 1, &vao );
+	glDeleteFramebuffers( 1, &fbo );
+	glDeleteTextures( 1, &colour );
+	glDeleteTextures( 1, &cellTex );
+	return pixels;
+}
+
+/// Resolume reads a SOURCE's pixels as straight alpha (measured in Arena 7.29),
+/// so over a transparent background a cell's soft edge must keep the cell's
+/// colour and fade only in alpha, and the glow around it must carry its light
+/// in the colour, not in a darkened colour times a darkened alpha. Up to 1.0.8
+/// the source mixed colours as if every pixel were opaque, which is right for
+/// neither. `negative` renders with StraightOutput 0, as the demo does, and
+/// expects the straight-alpha checks to FAIL there -- the proof they can.
+void CheckAlpha( GLuint prog, bool negative )
+{
+	const int w = 250, h = 250;
+	const std::vector< uint8_t > px = RenderLoneCell( prog, w, h, !negative, 0.0f );
+	auto at = [ & ]( int x, int y ) { return &px[ ( size_t( y ) * w + size_t( x ) ) * 4 ]; };
+
+	// The cell's centre is opaque: its colour is the reference.
+	const uint8_t* c = at( w / 2, h / 2 );
+	const int cMax   = std::max( { int( c[ 0 ] ), int( c[ 1 ] ), int( c[ 2 ] ) } );
+
+	// Walk right from the centre to the cell's soft edge: the first pixel at
+	// partial alpha. Straight, its brightest channel is the cell's own.
+	int edgeMax = -1, edgeA = -1;
+	for( int x = w / 2; x < w; ++x )
+	{
+		const uint8_t* e = at( x, h / 2 );
+		if( e[ 3 ] > 20 && e[ 3 ] < 235 )
+		{
+			edgeMax = std::max( { int( e[ 0 ] ), int( e[ 1 ] ), int( e[ 2 ] ) } );
+			edgeA   = e[ 3 ];
+			break;
+		}
+	}
+
+	// Into the empty neighbour, where only the glow lands: partly transparent,
+	// and straight its light sits in the colour at full strength.
+	const uint8_t* g = at( w / 2 + 50 + 14, h / 2 );
+	const int gMax   = std::max( { int( g[ 0 ] ), int( g[ 1 ] ), int( g[ 2 ] ) } );
+
+	const bool edgeOk = edgeA > 0 && std::abs( edgeMax - cMax ) <= 12;
+	const bool glowOk = g[ 3 ] > 0 && g[ 3 ] < 255 && gMax >= 250;
+
+	char detail[ 160 ];
+	std::snprintf( detail, sizeof detail, " (centre max %d; edge max %d at alpha %d; glow max %d at alpha %d)",
+	               cMax, edgeMax, edgeA, gMax, int( g[ 3 ] ) );
+
+	if( !negative )
+	{
+		Check( edgeOk, std::string( "source over transparency: a cell's soft edge keeps the cell's colour" ) + detail );
+		Check( glowOk, "source over transparency: the glow carries its light in the colour, at partial alpha" );
+
+		// Over an opaque background there is nothing to divide: byte-identical.
+		const auto straightFrame = RenderLoneCell( prog, w, h, true, 1.0f );
+		const auto premulFrame   = RenderLoneCell( prog, w, h, false, 1.0f );
+		Check( straightFrame == premulFrame, "source over an opaque background: straight and premultiplied are byte-identical" );
+	}
+	else
+	{
+		Check( !edgeOk && !glowOk,
+		       std::string( "negative: with StraightOutput off both straight-alpha checks fail" ) + detail );
+	}
+}
+
 //===========================================================================
 // Sequence rendering.
 //
@@ -600,6 +737,8 @@ int RenderSequence( GLuint prog, const std::vector< Cue >& cues, const char* out
 int main( int argc, char** argv )
 {
 	bool dump = false;
+	bool alphaOnly = false;
+	bool alphaNegative = false;
 	const char* seqDir  = nullptr;
 	const char* script  = nullptr;
 	const char* still   = nullptr;
@@ -611,6 +750,10 @@ int main( int argc, char** argv )
 		const char* a = argv[ i ];
 		if( std::strcmp( a, "--dump" ) == 0 )
 			dump = true;
+		else if( std::strcmp( a, "--alpha" ) == 0 )
+			alphaOnly = true;
+		else if( std::strcmp( a, "--alpha-negative" ) == 0 )
+			alphaNegative = true;
 		else if( std::strcmp( a, "--sequence" ) == 0 && i + 1 < argc )
 			seqDir = argv[ ++i ];
 		else if( std::strcmp( a, "--still" ) == 0 && i + 1 < argc )
@@ -697,6 +840,20 @@ int main( int argc, char** argv )
 		CGLDestroyContext( ctx );
 		std::printf( "\n\033[31m%d checks, %d failed\033[0m\n", gChecks, gFailed );
 		return 1;
+	}
+
+	// --- Straight alpha from the source ------------------------------------
+	CheckAlpha( sourceProg, false );
+	if( alphaNegative )
+		CheckAlpha( sourceProg, true );
+	if( alphaOnly || alphaNegative )
+	{
+		glDeleteProgram( sourceProg );
+		if( effectProg )
+			glDeleteProgram( effectProg );
+		CGLDestroyContext( ctx );
+		std::printf( "\n%s%d checks, %d failed\033[0m\n", gFailed ? "\033[31m" : "\033[32m", gChecks, gFailed );
+		return gFailed ? 1 : 0;
 	}
 
 	// --- Every game actually draws something -------------------------------
