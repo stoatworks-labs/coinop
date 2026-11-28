@@ -288,8 +288,9 @@ source and the effect never declares.
 Up to 1.0.8 the shader mixed colours as if every pixel were opaque. That is
 right only over an opaque background, which is why nothing offline caught it:
 over transparency a cell's soft edge faded towards the background's colour as
-well as its alpha, and the glow was dimmed twice (76% of its light, against
-99% now, in Arena). `coinopgl --alpha` checks the source over a transparent
+well as its alpha, and the glow was dimmed twice (in Arena, the glow in the
+gaps between Bricks' bricks carried 30% of its opaque-background light, and
+99 to 100% now). `coinopgl --alpha` checks the source over a transparent
 background; `--alpha-negative` renders the same frame with `StraightOutput` 0,
 as the browser demo does, and verify.sh requires those checks to fail there.
 

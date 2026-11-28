@@ -162,4 +162,5 @@ background (55% by default), and at Mix 0 it comes through untouched.
 **Over transparency, the glow looks thin and the cells' edges look dark.** Also v1.0.8 or
 earlier: Resolume reads a source's colour as straight, and Coinop mixed its colours as if every
 pixel were opaque. From v1.0.9 the glow over a transparent background carries the same light as
-over an opaque black one (99%, measured in Arena 7.29, against 76% before).
+over an opaque black one: measured in Arena 7.29 in the gaps between Bricks' bricks, 99 to 100%,
+against 30% before.

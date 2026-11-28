@@ -107,9 +107,14 @@ own texture units, and Clang had been printing `-Wvexing-parse` on every build.
 It is now `-Werror` on `coinop_core`.
 
 **The source's glow over transparency was dimmed twice.** Arena reads a
-source as straight alpha. Measured with Bricks on Mono, Glow 1, background
-black: halo light per cell pixel over transparency was 76% of the opaque
-figure on 1.0.8 and 99% on 1.0.9. The shader now composites premultiplied and
+source as straight alpha. Measured with Bricks on Mono, Glow 1, Cell Gap 0.4,
+background black, over an opaque black layer: the light in the gaps between
+the top rows of bricks (pixels under 100, per brick pixel at 100 or over),
+Background Alpha 0 against 1, eight alternating pairs. 1.0.8: median 30%
+(28 to 33%). 1.0.9: median 99 to 100% (91 to 105%). Measure a region that
+holds still: a whole-frame figure moved by 30% between runs because the
+ball, the paddle and breaking bricks change it, and a first one-off reading
+of 76% for 1.0.8 was that noise. The shader now composites premultiplied and
 the source divides at the end (`StraightOutput`). The background itself was
 right on both (50% white read 0.505 of full, 25% read 0.255), because a flat
 background has nothing to mix.

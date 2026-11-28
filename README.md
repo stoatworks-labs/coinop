@@ -127,9 +127,10 @@ untouched, and at the defaults it shows through the 55% background.
 **The Coinop source's glow was thin over transparency up to v1.0.8.** Resolume
 reads a source's pixels as straight colour, and Coinop mixed its colours as if
 every pixel were opaque. With Background Alpha at 0 over a black layer, the
-glow kept 76% of the light it has on an opaque black background. From v1.0.9
-it keeps 99%, and a cell's soft edge keeps the cell's colour instead of fading
-to the background's. Measured in Arena 7.29.
+glow in the gaps between Bricks' bricks carried 30% of the light it has over
+an opaque black background. From v1.0.9 it carries all of it (99 to 100%), and
+a cell's soft edge keeps the cell's colour instead of fading to the
+background's. Measured in Arena 7.29.
 
 <!-- downloads:start -->
 
