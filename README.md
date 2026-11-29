@@ -136,15 +136,15 @@ background's. Measured in Arena 7.29.
 
 ## Download
 
-**[v1.0.8](https://github.com/stoatworks-labs/coinop/releases/tag/v1.0.8)** — prebuilt for macOS and Windows. Pick your platform:
+**[v1.0.9](https://github.com/stoatworks-labs/coinop/releases/tag/v1.0.9)** — prebuilt for macOS and Windows. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`coinop-1.0.8-macos-universal.dmg`](https://github.com/stoatworks-labs/coinop/releases/download/v1.0.8/coinop-1.0.8-macos-universal.dmg) | 719 KB |
-| Universal (Apple Silicon + Intel) · .zip archive | [`coinop-macos-universal.zip`](https://github.com/stoatworks-labs/coinop/releases/latest/download/coinop-macos-universal.zip) | 652 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`coinop-1.0.9-macos-universal.dmg`](https://github.com/stoatworks-labs/coinop/releases/download/v1.0.9/coinop-1.0.9-macos-universal.dmg) | 799 KB |
+| Universal (Apple Silicon + Intel) · .zip archive | [`coinop-macos-universal.zip`](https://github.com/stoatworks-labs/coinop/releases/latest/download/coinop-macos-universal.zip) | 722 KB |
 
 </details>
 
@@ -153,8 +153,8 @@ background's. Measured in Arena 7.29.
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`coinop-1.0.8-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/coinop/releases/download/v1.0.8/coinop-1.0.8-windows-x86_64-setup.exe) | 269 KB |
-| x64 · .zip archive | [`coinop-windows-x86_64.zip`](https://github.com/stoatworks-labs/coinop/releases/latest/download/coinop-windows-x86_64.zip) | 340 KB |
+| x64 · .exe installer | [`coinop-1.0.9-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/coinop/releases/download/v1.0.9/coinop-1.0.9-windows-x86_64-setup.exe) | 318 KB |
+| x64 · .zip archive | [`coinop-windows-x86_64.zip`](https://github.com/stoatworks-labs/coinop/releases/latest/download/coinop-windows-x86_64.zip) | 395 KB |
 
 </details>
 
